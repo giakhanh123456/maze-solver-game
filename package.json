@@ -1,0 +1,21 @@
+{
+  "name": "maze-solver-game",
+  "version": "1.0.0",
+  "description": "Interactive Maze Solver Game built with Vanilla HTML, CSS, and JavaScript featuring Recursive Backtracking generation, DFS solving, Stack Undo/Redo, and Queue BFS shortest path visualization.",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "npx --yes serve -l 4173 ."
+  },
+  "keywords": [
+    "maze",
+    "bfs",
+    "dfs",
+    "stack",
+    "queue",
+    "backtracking",
+    "recursion",
+    "visualizer",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}
