@@ -517,7 +517,7 @@ html[data-theme='light'] .icon-sun { display: none; }
 }
 
 .board-frame {
-  width: min(100%, 660px, calc(100dvh - 196px));
+  width: min(100%, 660px, calc(100dvh - 230px));
   min-width: 260px;
   aspect-ratio: 1 / 1;
   padding: 10px;
