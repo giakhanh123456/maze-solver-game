@@ -2,7 +2,7 @@
 
 Ứng dụng web trò chơi giải mê cung tương tác và trực quan hóa thuật toán (Đồ án **IT301A**), xây dựng bằng **HTML, CSS, JavaScript thuần** (không cần build step, deploy trực tiếp lên GitHub Pages).
 
-> **Link chơi trực tiếp:** *(Cập nhật URL GitHub Pages / Vercel / Netlify của bạn sau khi deploy, ví dụ: `https://<username>.github.io/maze-solver-game/`)*
+> **Link chơi trực tiếp:** [maze-solver-game.netlify.app](https://maze-solver-game.netlify.app/)
 
 ---
 
