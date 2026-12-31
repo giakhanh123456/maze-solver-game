@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Trò chơi giải mê cung tương tác áp dụng Đệ quy Backtracking, Stack (Undo/Redo) và Queue (BFS tìm đường ngắn nhất)."
+    />
+    <title>Maze Solver Game — Đệ quy · Stack · Queue</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2310b981'/%3E%3Cpath d='M7 7h18v18H7V7zm4 4v10h4v-6h6v-4H11zm6 6v4h4v-4h-4z' fill='%230b111c'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar -->
+      <header class="topbar" role="banner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none">
+              <rect x="3" y="3" width="22" height="22" rx="4" stroke="currentColor" stroke-width="2.2" />
+              <path
+                d="M8.5 3V13.5H14M14 13.5V19.5H19.5V8.5H14M8.5 19.5V25"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <circle cx="8.5" cy="8.5" r="2.2" fill="#10b981" />
+              <circle cx="19.5" cy="19.5" r="2.2" fill="#f59e0b" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Maze Solver</h1>
+            <p class="brand-subtitle">Đệ quy · Stack · Queue</p>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div
+            class="difficulty-group"
+            role="radiogroup"
+            aria-label="Chọn độ khó mê cung"
+          >
+            <button
+              type="button"
+              class="diff-btn is-active"
+              data-size="15"
+              role="radio"
+              aria-checked="true"
+            >
+              15×15
+            </button>
+            <button
+              type="button"
+              class="diff-btn"
+              data-size="21"
+              role="radio"
+              aria-checked="false"
+            >
+              21×21
+            </button>
+            <button
+              type="button"
+              class="diff-btn"
+              data-size="31"
+              role="radio"
+              aria-checked="false"
+            >
+              31×31
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="btnNewMaze"
+            class="btn btn-primary"
+            title="Sinh mê cung mới (Phím N)"
+          >
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M16.5 10a6.5 6.5 0 1 1-1.9-4.6L16.5 7.3M16.5 3.5v3.8h-3.8"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span>Sinh mê cung mới</span>
+          </button>
+
+          <button
+            type="button"
+            id="btnSound"
+            class="icon-btn"
+            aria-label="Bật hoặc tắt âm thanh"
+            aria-pressed="true"
+            title="Âm thanh"
+          >
+            <svg class="icon-sound-on" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M3.5 8H6.5L10.5 4.5V15.5L6.5 12H3.5V8Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M13.5 7.2a4 4 0 0 1 0 5.6M15.6 5a7 7 0 0 1 0 10"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-sound-off" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M3.5 8H6.5L10.5 4.5V15.5L6.5 12H3.5V8Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M13.5 7.5L17.5 12.5M17.5 7.5L13.5 12.5"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="btnTheme"
+            class="icon-btn"
+            aria-label="Đổi giao diện sáng hoặc tối"
+            title="Đổi giao diện Sáng / Tối"
+          >
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.7" />
+              <path
+                d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path
+                d="M16.2 12.1A6.5 6.5 0 0 1 7.9 3.8a6.6 6.6 0 1 0 8.3 8.3Z"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="workspace">
+        <!-- Center Maze Stage -->
+        <section class="board-stage" aria-label="Bảng mê cung">
+          <div class="stage-status">
+            <div class="status-pill" id="statusPill" data-state="ready" role="status" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="statusText">Sẵn sàng — di chuyển từ S đến E</span>
+            </div>
+
+            <div class="stage-status-right">
+              <button
+                type="button"
+                id="btnClearOverlay"
+                class="chip-btn is-hidden"
+                title="Ẩn đường giải BFS/DFS"
+              >
+                Ẩn đường giải
+              </button>
+              <button
+                type="button"
+                id="btnCancelAnim"
+                class="chip-btn chip-danger is-hidden"
+                title="Dừng hiệu ứng đang chạy"
+              >
+                Dừng
+              </button>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="animProgress"></div>
+            </div>
+          </div>
+
+          <div class="board-frame" id="boardFrame">
+            <canvas
+              id="mazeCanvas"
+              aria-label="Mê cung tương tác. Dùng phím mũi tên, WASD hoặc bấm vào ô kề để di chuyển."
+              tabindex="0"
+            ></canvas>
+          </div>
+
+          <div class="board-legend" aria-label="Chú thích màu">
+            <span class="legend-item"><i class="swatch swatch-start"></i>S: Bắt đầu</span>
+            <span class="legend-item"><i class="swatch swatch-end"></i>E: Đích</span>
+            <span class="legend-item"><i class="swatch swatch-player"></i>Người chơi</span>
+            <span class="legend-item"><i class="swatch swatch-bfs"></i>BFS / Ngắn nhất</span>
+            <span class="legend-item"><i class="swatch swatch-dfs"></i>DFS / Quay lui</span>
+          </div>
+
+          <!-- Touch D-Pad (shown on tablets/phones & coarse pointers) -->
+          <div class="dpad" aria-label="Phím điều hướng cảm ứng">
+            <div class="dpad-row">
+              <button type="button" class="dpad-btn" data-dir="up" aria-label="Đi lên">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 12.5L10 7.5L15 12.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="dpad-row">
+              <button type="button" class="dpad-btn" data-dir="left" aria-label="Sang trái">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M12.5 5L7.5 10L12.5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" class="dpad-btn dpad-center" id="dpadUndo" aria-label="Hoàn tác bước đi">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 8.5H12a3.5 3.5 0 0 1 0 7H9M4.5 8.5L7.5 5.5M4.5 8.5L7.5 11.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+              <button type="button" class="dpad-btn" data-dir="right" aria-label="Sang phải">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M7.5 5L12.5 10L7.5 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="dpad-row">
+              <button type="button" class="dpad-btn" data-dir="down" aria-label="Đi xuống">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M5 7.5L10 12.5L15 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Side Control & Stats Panel -->
+        <aside class="sidebar" aria-label="Bảng điều khiển và thống kê">
+          <!-- Stats Card -->
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Thống kê</h2>
+              <span class="badge-mono" id="sizeBadge">15×15</span>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-tile">
+                <span class="stat-label">Số bước</span>
+                <span class="stat-value" id="statSteps">0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Thời gian</span>
+                <span class="stat-value" id="statTime">00:00</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Lần Undo</span>
+                <span class="stat-value" id="statUndos">0</span>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Ô đã duyệt</span>
+                <span class="stat-value" id="statVisited">0</span>
+              </div>
+            </div>
+
+            <div class="stats-meta">
+              <div class="meta-row">
+                <span class="meta-label">Ngắn nhất (BFS)</span>
+                <span class="meta-value" id="statOptimal">—</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Kỷ lục (<span id="recordSizeLabel">15×15</span>)</span>
+                <div class="meta-right">
+                  <span class="meta-value" id="statBest">Chưa có</span>
+                  <button
+                    type="button"
+                    id="btnResetRecord"
+                    class="micro-btn is-hidden"
+                    title="Xóa kỷ lục mức độ khó này"
+                    aria-label="Xóa kỷ lục"
+                  >
+                    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path d="M4.5 4.5L11.5 11.5M11.5 4.5L4.5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Controls Card -->
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Điều khiển</h2>
+              <span class="stack-pills" title="Kích thước Undo Stack và Redo Stack">
+                <span class="stack-pill">U:<strong id="undoDepth">0</strong></span>
+                <span class="stack-pill">R:<strong id="redoDepth">0</strong></span>
+              </span>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btnUndo" class="btn btn-secondary" disabled title="Hoàn tác (Z)">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4.5 8.5H12a3.5 3.5 0 0 1 0 7H9M4.5 8.5L7.5 5.5M4.5 8.5L7.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Undo</span>
+                <kbd>Z</kbd>
+              </button>
+              <button type="button" id="btnRedo" class="btn btn-secondary" disabled title="Làm lại (Y)">
+                <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M15.5 8.5H8a3.5 3.5 0 0 0 0 7h3M15.5 8.5L12.5 5.5M15.5 8.5L12.5 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <span>Redo</span>
+                <kbd>Y</kbd>
+              </button>
+            </div>
+
+            <button type="button" id="btnRestart" class="btn btn-secondary btn-block" title="Chơi lại mê cung hiện tại (R)">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10a6 6 0 1 0 1.8-4.2L4 7.5M4 4v3.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Chơi lại</span>
+              <kbd>R</kbd>
+            </button>
+
+            <div class="algo-actions">
+              <button type="button" id="btnSolveBFS" class="btn btn-algo btn-bfs" title="Tìm đường ngắn nhất bằng Queue BFS (B)">
+                <span class="algo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <circle cx="10" cy="10" r="2.2" fill="currentColor" />
+                    <circle cx="10" cy="10" r="5.3" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.2" />
+                    <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.3" opacity="0.55" />
+                  </svg>
+                </span>
+                <span class="algo-copy">
+                  <strong>Gợi ý BFS</strong>
+                  <small>Queue · Đường ngắn nhất</small>
+                </span>
+                <kbd>B</kbd>
+              </button>
+
+              <button type="button" id="btnSolveDFS" class="btn btn-algo btn-dfs" title="Tự giải bằng Đệ quy DFS và quay lui (D)">
+                <span class="algo-icon" aria-hidden="true">
+                  <svg viewBox="0 0 20 20" fill="none">
+                    <path d="M3.5 15V5H8.5V12H13.5V5H16.5V15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="16.5" cy="15" r="1.8" fill="currentColor" />
+                  </svg>
+                </span>
+                <span class="algo-copy">
+                  <strong>Tự giải DFS</strong>
+                  <small>Đệ quy · Đi sâu &amp; quay lui</small>
+                </span>
+                <kbd>D</kbd>
+              </button>
+            </div>
+          </section>
+
+          <!-- Visualization Options Card -->
+          <section class="panel">
+            <div class="panel-header">
+              <h2 class="panel-title">Tùy chọn</h2>
+            </div>
+
+            <label class="toggle-row" for="toggleAnimate">
+              <span>Hiệu ứng animation</span>
+              <span class="switch">
+                <input type="checkbox" id="toggleAnimate" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <div class="speed-group" id="speedGroup">
+              <div class="speed-header">
+                <label for="speedSlider">Tốc độ</label>
+                <span class="speed-label" id="speedLabel">Nhanh</span>
+              </div>
+              <input
+                type="range"
+                id="speedSlider"
+                min="1"
+                max="5"
+                step="1"
+                value="3"
+                aria-label="Tốc độ animation"
+              />
+            </div>
+
+            <label class="toggle-row toggle-row-spaced" for="toggleLoops">
+              <span class="toggle-copy">
+                <span>Thêm vòng lặp</span>
+                <small>Tạo nhiều lối đi để so sánh BFS &lt; DFS</small>
+              </span>
+              <span class="switch">
+                <input type="checkbox" id="toggleLoops" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </section>
+
+          <!-- Live Algorithm Inspector / Hints -->
+          <section class="panel panel-hint" id="algoInsight" aria-live="polite">
+            <div class="insight-title" id="insightTitle">Hướng dẫn nhanh</div>
+            <p class="insight-body" id="insightBody">
+              Dùng <strong>phím mũi tên / WASD</strong> hoặc bấm trực tiếp vào <strong>ô kề</strong> để đi từ
+              <strong>S</strong> đến <strong>E</strong>. Phím <strong>Z</strong> để Undo bằng Stack.
+            </p>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <!-- Victory Modal -->
+    <div
+      class="modal-backdrop is-hidden"
+      id="victoryModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="victoryTitle"
+    >
+      <div class="modal-card">
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Đóng hộp thoại">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+        </button>
+
+        <div class="modal-icon" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <path
+              d="M8.5 14.5L12.2 18.2L19.8 10.5"
+              stroke="currentColor"
+              stroke-width="2.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+
+        <div class="modal-badges">
+          <span class="pill-badge pill-efficiency" id="modalEfficiency">Tối ưu 100%</span>
+          <span class="pill-badge pill-record is-hidden" id="modalNewRecord">Kỷ lục mới</span>
+        </div>
+
+        <h2 class="modal-title" id="victoryTitle">Về đích thành công!</h2>
+        <p class="modal-subtitle" id="modalSubtitle">Bạn đã tìm được đường ra khỏi mê cung.</p>
+
+        <div class="compare-box">
+          <div class="compare-row">
+            <span>Số bước của bạn</span>
+            <strong id="modalPlayerSteps">0 bước</strong>
+          </div>
+          <div class="compare-bar-track">
+            <div class="compare-bar compare-bar-player" id="modalPlayerBar"></div>
+          </div>
+          <div class="compare-row">
+            <span>Đường ngắn nhất (BFS)</span>
+            <strong class="text-bfs" id="modalBfsSteps">0 bước</strong>
+          </div>
+          <div class="compare-bar-track">
+            <div class="compare-bar compare-bar-bfs" id="modalBfsBar"></div>
+          </div>
+          <p class="compare-note" id="modalCompareNote"></p>
+        </div>
+
+        <div class="modal-stats">
+          <div class="modal-stat">
+            <span>Thời gian</span>
+            <strong id="modalTime">00:00.0</strong>
+          </div>
+          <div class="modal-stat">
+            <span>Lần Undo</span>
+            <strong id="modalUndos">0</strong>
+          </div>
+          <div class="modal-stat">
+            <span>Độ khó</span>
+            <strong id="modalSize">15×15</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="btnCompareBFS" class="btn btn-secondary">Xem đường BFS</button>
+          <button type="button" id="btnModalReplay" class="btn btn-secondary">Chơi lại</button>
+          <button type="button" id="btnModalNewMaze" class="btn btn-primary">Mê cung mới</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Floating Toast -->
+    <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Ordered Pure Scripts (works on HTTP, GitHub Pages, AND file:// without CORS errors) -->
+    <script src="js/maze.js"></script>
+    <script src="js/stack.js"></script>
+    <script src="js/solver.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
