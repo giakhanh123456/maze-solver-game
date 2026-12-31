@@ -536,6 +536,7 @@
             result.maxQueueSize + '</strong>. BFS lan tỏa theo lớp nên luôn đảm bảo tối ưu.'
         );
       } else {
+        state.optimalRevealed = true;
         const bfsSteps = state.optimalResult ? state.optimalResult.steps : result.steps;
         const deltaNote =
           result.steps > bfsSteps
@@ -554,8 +555,8 @@
       updateStatsUI();
     };
 
-    // Instant mode (animation disabled or reduced motion)
-    if (!state.animate || renderer.reducedMotion || totalEvents === 0) {
+    // Instant mode only when user turns off the animation toggle (or no events exist)
+    if (!state.animate || totalEvents === 0) {
       const stamp = performance.now() - 500;
       for (let i = 0; i < events.length; i += 1) {
         const ev = events[i];
